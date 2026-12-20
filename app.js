@@ -27,20 +27,26 @@ const CATEGORIES = [
   { code:8000, name:"Паста" },
   { code:9000, name:"Подправки" },
   { code:10000, name:"Сухи храни и сосове" },
-  { code:11000, name:"Сладкарски и ядки" }
+  { code:11000, name:"Сладкарски и ядки" },
+  { code:12000, name:"Бар — безалкохолни" },
+  { code:13000, name:"Бар — топли напитки" },
+  { code:14000, name:"Бар — бира" },
+  { code:15000, name:"Бар — ракия" },
+  { code:16000, name:"Бар — джин/ром/водка" },
+  { code:17000, name:"Бар — уиски" },
+  { code:18000, name:"Бар — коняк/текила/анасон" },
+  { code:19000, name:"Бар — ликьори" },
+  { code:20000, name:"Бар — коктейли" },
+  { code:21000, name:"Бар — консумативи (кег, каса, кашон)" }
 ];
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Offline persistence (не блокира, ако се провали)
-try {
-  enableIndexedDbPersistence(db).catch(() => {});
-} catch (_) {}
+try { enableIndexedDbPersistence(db).catch(() => {}); } catch (_) {}
 
 document.getElementById("dbStatus").textContent = "Firestore Live • offline готов";
 
-// ===== STATE =====
 let products = [];
 let orders = [];
 let suppliers = [];
@@ -53,7 +59,6 @@ let frequentCodes = new Set();
 let orderFilter = "";
 let barcodeListener = null;
 
-// ===== HELPERS =====
 const $ = id => document.getElementById(id);
 
 function toast(msg) {
@@ -67,11 +72,23 @@ function toast(msg) {
 
 const catName = c => CATEGORIES.find(x => x.code === Number(c))?.name || "Други";
 const supplierName = id => suppliers.find(s => s.id === id)?.name || "";
-const stepForUnit = u => {
+
+function stepForUnit(u) {
   if (!u) return 1;
   const l = String(u).toLowerCase();
   return (l === "кг" || l === "л") ? 0.5 : 1;
-};
+}
+
+function formatQty(qty, unit) {
+  const n = Number(qty);
+  const u = String(unit || "").toLowerCase();
+  if (u === "кег") return `${n} ${n === 1 ? "кег" : "кега"}`;
+  if (u === "каса") return `${n} ${n === 1 ? "каса" : "каси"}`;
+  if (u === "кашон") return `${n} ${n === 1 ? "кашон" : "кашона"}`;
+  if (u === "стек") return `${n} ${n === 1 ? "стек" : "стека"}`;
+  if (u === "оп.") return `${n} оп.`;
+  return `${n} ${unit || ""}`;
+}
 
 const matchesSearch = (p, q) => {
   if (!q) return true;
@@ -94,7 +111,6 @@ function refreshSupplierSelects() {
   $("editSupplier").innerHTML = opts;
 }
 
-// ===== CHIPS =====
 function renderChips() {
   const wrap = $("chipsOrder");
   const list = [{ code:0, name:"Всички" }, ...CATEGORIES];
@@ -110,7 +126,6 @@ function renderChips() {
   });
 }
 
-// ===== FREQUENT =====
 function computeFrequent() {
   const counts = {};
   orders.forEach(o => (o.items || []).forEach(it => {
@@ -145,7 +160,6 @@ function renderFrequent() {
   });
 }
 
-// ===== CART =====
 function addProductToCart(p) {
   const ex = cart.find(x => x.code === Number(p.code));
   if (ex) {
@@ -185,7 +199,7 @@ function renderCart() {
           <button class="btn sm" data-step="-${step}" data-code="${item.code}" type="button">−</button>
           <input class="qty-input" type="number" min="${step}" step="${step}" value="${item.qty}" data-qty="${item.code}" inputmode="decimal" />
           <button class="btn sm" data-step="${step}" data-code="${item.code}" type="button">+</button>
-          <span class="sub">${item.unit}</span>
+          <span class="sub">${formatQty(item.qty, item.unit)}</span>
           <button class="btn sm danger" data-rm="${item.code}" type="button">×</button>
         </div>
       </div>`;
@@ -217,7 +231,6 @@ function renderCart() {
   });
 }
 
-// ===== ORDER PRODUCTS =====
 function renderOrderProducts() {
   const q = $("searchOrder").value.trim().toLowerCase();
   const filtered = products
@@ -259,7 +272,6 @@ function renderOrderProducts() {
   renderFrequent();
 }
 
-// ===== CATALOG =====
 function renderCatalog() {
   const q = $("searchCatalog").value.trim().toLowerCase();
   const filtered = products.filter(p => matchesSearch(p, q))
@@ -307,7 +319,6 @@ function renderCatalog() {
   });
 }
 
-// ===== EDIT MODAL =====
 function openEditModal(id) {
   if (!requireAdmin()) return;
   const p = products.find(x => x.id === id);
@@ -344,7 +355,6 @@ $("editSave").onclick = async () => {
   toast("Обновен");
 };
 
-// ===== ADD PRODUCT =====
 $("addProductBtn").onclick = async () => {
   if (!requireAdmin()) return;
   const catCode = Number($("newCat").value);
@@ -389,7 +399,6 @@ $("addProductBtn").onclick = async () => {
   }
 };
 
-// ===== DUPLICATES =====
 $("cleanDuplicatesBtn").onclick = async () => {
   if (!requireAdmin()) return;
   const seen = new Set();
@@ -409,7 +418,6 @@ $("cleanDuplicatesBtn").onclick = async () => {
   toast(`Изтрити ${dups.length}`);
 };
 
-// ===== SUPPLIERS =====
 $("addSupBtn").onclick = async () => {
   const name = $("supName").value.trim();
   if (!name) return toast("Въведи име");
@@ -452,7 +460,6 @@ function renderSuppliers() {
   });
 }
 
-// ===== TEMPLATES =====
 $("saveTplBtn").onclick = async () => {
   if (!cart.length) return toast("Количката е празна");
   const name = $("tplName").value.trim();
@@ -523,7 +530,6 @@ function renderTemplates() {
   });
 }
 
-// ===== SEND ORDER =====
 $("sendOrderBtn").onclick = async () => {
   if (!cart.length) return toast("Количката е празна");
   await addDoc(collection(db, "orders"), {
@@ -542,7 +548,6 @@ $("sendOrderBtn").onclick = async () => {
   toast("Изпратена!");
 };
 
-// ===== SEND GROUPED =====
 $("sendGroupedBtn").onclick = async () => {
   if (!cart.length) return toast("Количката е празна");
   const groups = {};
@@ -575,7 +580,6 @@ $("sendGroupedBtn").onclick = async () => {
   toast(`Изпратени ${count} заявки`);
 };
 
-// ===== ORDERS =====
 const STATUS_LABELS = {
   draft: "Чернова",
   sent: "Изпратена",
@@ -627,7 +631,7 @@ function renderOrders() {
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-height:36px">
             <input type="checkbox" style="width:20px;height:20px" ${it.checked ? "checked" : ""} data-ord="${ord.id}" data-idx="${idx}" />
             <span class="${it.checked ? "checked" : ""}">
-              <span class="sku">#${it.code}</span> <strong>${it.name}</strong> — ${it.qty} ${it.unit}
+              <span class="sku">#${it.code}</span> <strong>${it.name}</strong> — ${formatQty(it.qty, it.unit)}
             </span>
           </label>
         </div>
@@ -658,7 +662,7 @@ function renderOrders() {
       const lines = [
         `📋 Заявка (${ord.createdLabel || ""})${ord.author ? ` — ${ord.author}` : ""}${ord.supplierName ? ` — ${ord.supplierName}` : ""}`,
         ...(ord.note ? [`Бележка: ${ord.note}`] : []),
-        ...(ord.items || []).map(i => `• [#${i.code}] ${i.name} — ${i.qty} ${i.unit}`)
+        ...(ord.items || []).map(i => `• [#${i.code}] ${i.name} — ${formatQty(i.qty, i.unit)}`)
       ];
       navigator.clipboard?.writeText(lines.join("\n"));
       toast("Копирано");
@@ -689,7 +693,6 @@ function renderOrders() {
   });
 }
 
-// ===== CSV =====
 const csvEscape = v => {
   const s = String(v ?? "");
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -739,7 +742,6 @@ $("exportCatalogCsvBtn").onclick = () => {
   toast("Каталог свален");
 };
 
-// ===== PRINT =====
 function printOrder(ord) {
   const win = window.open("", "_blank", "width=600,height=800");
   if (!win) return toast("Позволи popup");
@@ -771,7 +773,6 @@ function printOrder(ord) {
   win.document.close();
 }
 
-// ===== STATS =====
 function renderStats() {
   const wrap = $("statsContainer");
   const totalOrders = orders.length;
@@ -820,7 +821,6 @@ function renderStats() {
   `;
 }
 
-// ===== ADMIN =====
 function requireAdmin() {
   if (isAdmin) return true;
   toast("Нужен е админ режим 🔒");
@@ -855,7 +855,6 @@ $("pinSubmit").onclick = () => {
   }
 };
 
-// ===== VOICE =====
 $("voiceBtn").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("Гласът не се поддържа");
@@ -874,7 +873,6 @@ $("voiceBtn").onclick = () => {
   toast("Слушам...");
 };
 
-// ===== BARCODE =====
 $("scanBtn").onclick = async () => {
   if (!("BarcodeDetector" in window)) return toast("Браузърът не поддържа скан");
   $("scanModal").classList.add("open");
@@ -930,7 +928,6 @@ function handleBarcode(val) {
   }
 }
 
-// ===== DRAWER =====
 const drawer = $("cartPanel");
 const backdrop = $("drawerBackdrop");
 
@@ -952,7 +949,6 @@ $("clearCartBtn").onclick = () => {
   renderCart();
 };
 
-// ===== NAV =====
 const views = {
   navOrder: "viewOrder",
   navTemplates: "viewTemplates",
@@ -978,7 +974,6 @@ Object.keys(views).forEach(id => {
   };
 });
 
-// ===== INPUTS =====
 $("searchOrder").oninput = renderOrderProducts;
 $("clearSearchBtn").onclick = () => {
   $("searchOrder").value = "";
@@ -990,7 +985,6 @@ $("searchOrders").oninput = e => {
   renderOrders();
 };
 
-// ===== KEYBOARD =====
 document.addEventListener("keydown", e => {
   const tag = (document.activeElement && document.activeElement.tagName) || "";
   if (e.key === "/" && tag !== "INPUT" && tag !== "SELECT" && tag !== "TEXTAREA") {
@@ -1004,7 +998,6 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// ===== FIRESTORE LISTENERS (БЕЗ orderBy) =====
 onSnapshot(collection(db, "products"), snap => {
   products = snap.docs
     .map(d => ({ id: d.id, ...d.data() }))
@@ -1041,7 +1034,6 @@ onSnapshot(collection(db, "templates"), snap => {
   renderTemplates();
 }, err => console.error("TEMPLATES ERR:", err));
 
-// ===== BOOT =====
 initCategorySelects();
 renderChips();
 renderCart();
