@@ -2,7 +2,8 @@
 <html lang="bg">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d10" />
   <title>Marcon Kitchen OS — Заявки и Каталог</title>
   <style>
     :root {
@@ -19,95 +20,112 @@
       --danger: #ef4444;
       --radius: 14px;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
     body {
-      margin: 0;
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
+
+    /* Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(12px);
-      background: rgba(11, 13, 16, 0.88);
+      backdrop-filter: blur(14px);
+      background: rgba(11, 13, 16, 0.92);
       border-bottom: 1px solid var(--line);
-      padding: 12px 18px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px;
       background: linear-gradient(135deg, var(--brand), #ea580c);
       color: var(--brand-ink); font-weight: 800;
       display: grid; place-items: center;
     }
-    .title { font-weight: 700; font-size: 1rem; }
-    .sub { font-size: 0.76rem; color: var(--muted); }
+    .title { font-weight: 700; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub { font-size: 0.75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .nav {
       display: flex; gap: 6px; background: var(--surface);
       padding: 4px; border-radius: 12px; border: 1px solid var(--line);
+      overflow-x: auto; scrollbar-width: none;
     }
+    .nav::-webkit-scrollbar { display: none; }
     .nav button {
+      flex: 1 0 auto;
       border: 0; background: transparent; color: var(--muted);
-      padding: 8px 13px; border-radius: 9px; cursor: pointer; font-weight: 600;
+      padding: 9px 12px; border-radius: 9px; cursor: pointer;
+      font-weight: 600; font-size: 0.86rem; min-height: 38px; white-space: nowrap;
     }
     .nav button.active { background: var(--brand); color: var(--brand-ink); }
 
+    /* Layout */
     .layout {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 18px;
+      padding: 14px;
       display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
-      gap: 18px;
-    }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; padding-bottom: 92px; }
+      grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr);
+      gap: 16px;
     }
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
+      min-width: 0;
     }
     .panel-head {
-      display: flex; flex-wrap: wrap; gap: 10px;
+      display: flex; flex-wrap: wrap; gap: 8px;
       align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .panel-head h2 { margin: 0; font-size: 1.05rem; }
+    .panel-head h2 { margin: 0; font-size: 1.04rem; }
 
     .input, .select {
+      width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--line);
       color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font: inherit;
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 16px; /* предотвратява авто-зуум на iOS */
       outline: none;
+      min-height: 44px;
     }
     .input:focus, .select:focus { border-color: var(--brand); }
 
     .cats {
       display: flex; gap: 7px; overflow-x: auto;
-      padding-bottom: 8px; margin-bottom: 14px;
+      padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
     }
+    .cats::-webkit-scrollbar { display: none; }
     .chip {
-      white-space: nowrap;
+      flex: 0 0 auto;
       border: 1px solid var(--line);
       background: var(--surface-2);
       color: var(--muted);
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 999px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      min-height: 36px;
+      white-space: nowrap;
     }
     .chip.active {
       background: rgba(245, 158, 11, 0.16);
@@ -116,6 +134,39 @@
       font-weight: 600;
     }
 
+    .sku {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-3);
+      border: 1px solid var(--line);
+      padding: 3px 7px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      color: var(--brand);
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn.brand { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .btn.ok { background: var(--ok); color: #062118; border-color: var(--ok); }
+    .btn.danger { background: transparent; color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .btn.sm { min-height: 38px; padding: 7px 11px; font-size: 0.84rem; }
+
+    /* Desktop table */
     .table-wrap {
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -123,95 +174,123 @@
       max-height: 66vh;
     }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      position: sticky; top: 0; background: var(--surface-2);
-      color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    tr:hover td { background: rgba(255,255,255,0.02); }
-    .sku {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--surface-3);
-      border: 1px solid var(--line);
-      padding: 3px 7px;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      color: var(--brand);
-      font-weight: 700;
-    }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { position: sticky; top: 0; background: var(--surface-2); color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
 
-    .btn {
-      border: 1px solid var(--line);
+    /* Mobile card lists */
+    .mobile-list { display: none; flex-direction: column; gap: 8px; }
+    .prod-card {
       background: var(--surface-2);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .btn.brand { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-    .btn.ok { background: var(--ok); color: #062118; border-color: var(--ok); }
-    .btn.danger { background: transparent; color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-    .btn.sm { padding: 6px 9px; font-size: 0.82rem; }
+    .prod-main { min-width: 0; flex: 1; }
+    .prod-title { font-weight: 700; font-size: 0.96rem; margin-top: 4px; word-break: break-word; }
+    .prod-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     .cart-item, .order-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: 11px; padding: 10px 12px; margin-bottom: 8px;
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
     }
-    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-box { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .qty-input {
-      width: 68px; text-align: center;
+      width: 62px; text-align: center; min-height: 38px;
       background: var(--surface-3); border: 1px solid var(--line);
-      color: var(--text); border-radius: 8px; padding: 5px;
+      color: var(--text); border-radius: 9px; font-size: 15px;
     }
     .order-card {
       background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: 13px; padding: 14px; margin-bottom: 12px;
+      border-radius: 13px; padding: 12px; margin-bottom: 12px;
     }
     .checked { text-decoration: line-through; opacity: 0.5; }
-    .form-grid {
-      display: grid; grid-template-columns: 1.4fr 1.8fr 0.9fr auto; gap: 8px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
 
-    .mobile-bar { display: none; }
-    @media (max-width: 980px) {
+    .form-grid {
+      display: grid; grid-template-columns: 1.3fr 1.8fr 0.9fr auto; gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Sticky bottom bar on mobile */
+    .mobile-bar {
+      display: none;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed; inset: 0; z-index: 55;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .drawer-backdrop.open { display: block; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; padding: 12px; }
+      .table-wrap { display: none; }
+      .mobile-list { display: flex; }
+      .form-grid { grid-template-columns: 1fr; }
+
+      /* Cart becomes slide-up drawer on mobile */
+      .cart-panel {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 60;
+        max-height: 86vh;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        padding: 16px 14px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: transform 0.24s ease;
+        box-shadow: 0 -14px 40px rgba(0,0,0,0.6);
+      }
+      .cart-panel.open { transform: translateY(0); }
+
       .mobile-bar {
-        display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 45;
-        background: var(--surface-2); border: 1px solid var(--brand);
-        border-radius: 14px; padding: 10px 14px; align-items: center; justify-content: space-between;
-        box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+        display: flex;
+        position: fixed;
+        left: 12px; right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        z-index: 45;
+        background: var(--surface-2);
+        border: 1px solid var(--brand);
+        border-radius: 16px;
+        padding: 10px 14px;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.55);
       }
     }
+
     .toast {
-      position: fixed; right: 18px; bottom: 18px; z-index: 80;
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      z-index: 90;
       background: var(--surface-3); border: 1px solid var(--brand);
-      padding: 11px 15px; border-radius: 12px; display: none; font-weight: 600;
+      padding: 10px 16px; border-radius: 12px; display: none;
+      font-weight: 600; font-size: 0.9rem; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
     }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-wrap">
-      <div class="logo">M</div>
-      <div>
-        <div class="title">Marcon Kitchen OS</div>
-        <div id="dbStatus" class="sub">Проверка на връзката...</div>
+    <div class="topbar-row">
+      <div class="brand-wrap">
+        <div class="logo">M</div>
+        <div style="min-width:0">
+          <div class="title">Marcon Kitchen OS</div>
+          <div id="dbStatus" class="sub">Проверка на връзката...</div>
+        </div>
       </div>
     </div>
     <nav class="nav">
       <button id="navOrder" class="active" type="button">Заявка</button>
-      <button id="navCatalog" type="button">Каталог и база (CRUD)</button>
-      <button id="navOrders" type="button">Получени заявки</button>
+      <button id="navCatalog" type="button">Каталог (CRUD)</button>
+      <button id="navOrders" type="button">Заявки</button>
     </nav>
   </header>
 
@@ -221,10 +300,12 @@
         <h2>Избор на продукти</h2>
         <span id="countLabel" class="sub">0 артикула</span>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input id="searchOrder" class="input" style="flex:1" placeholder="Търси по номер (напр. 1005, 7010) или име..." />
+      <div style="margin-bottom:10px">
+        <input id="searchOrder" class="input" placeholder="Търси по № (1005, 7010) или име..." />
       </div>
       <div id="chipsOrder" class="cats"></div>
+
+      <!-- Desktop -->
       <div class="table-wrap">
         <table>
           <thead>
@@ -239,17 +320,24 @@
           <tbody id="orderTableBody"></tbody>
         </table>
       </div>
+
+      <!-- Mobile -->
+      <div id="orderMobileList" class="mobile-list"></div>
     </section>
 
-    <aside id="cartPanel" class="panel">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+    <aside id="cartPanel" class="panel cart-panel">
       <div class="panel-head">
         <h2>Количка за заявка</h2>
-        <button id="clearCartBtn" class="btn sm danger" type="button">Изчисти</button>
+        <div style="display:flex;gap:6px">
+          <button id="clearCartBtn" class="btn sm danger" type="button">Изчисти</button>
+          <button id="closeDrawerBtn" class="btn sm" type="button">Затвори</button>
+        </div>
       </div>
       <div id="cartItems"></div>
-      <input id="orderAuthor" class="input" style="width:100%;margin-bottom:8px" placeholder="Кой прави заявката (напр. Смяна 1 / Готвач)" />
-      <input id="orderNote" class="input" style="width:100%;margin-bottom:10px" placeholder="Бележка (напр. за обедно меню, спешно)" />
-      <button id="sendOrderBtn" class="btn ok" style="width:100%" type="button">Изпрати заявка към управителя</button>
+      <input id="orderAuthor" class="input" style="margin-bottom:8px" placeholder="Кой прави заявката (напр. Смяна 1)" />
+      <input id="orderNote" class="input" style="margin-bottom:10px" placeholder="Бележка (напр. обедно меню)" />
+      <button id="sendOrderBtn" class="btn ok" style="width:100%" type="button">Изпрати заявка</button>
     </aside>
   </main>
 
@@ -257,15 +345,15 @@
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h2>Управление на базата с продукти</h2>
-          <div class="sub">Готвачът и управителят могат да добавят, редактират и премахват продукти с автоматичен номер (1000, 2000, 3000...).</div>
+          <h2>База с продукти</h2>
+          <div class="sub">Автоматични номера 1000, 2000, 3000...</div>
         </div>
-        <button id="cleanDuplicatesBtn" class="btn danger" type="button">Изчисти дубликати</button>
+        <button id="cleanDuplicatesBtn" class="btn sm danger" type="button">Изчисти дубликати</button>
       </div>
 
       <div class="form-grid">
         <select id="newCat" class="select"></select>
-        <input id="newName" class="input" placeholder="Име на нов продукт (напр. Суджук за обедно)" />
+        <input id="newName" class="input" placeholder="Нов продукт (напр. Суджук за обедно)" />
         <select id="newUnit" class="select">
           <option value="кг">кг</option>
           <option value="бр.">бр.</option>
@@ -273,11 +361,11 @@
           <option value="оп.">оп.</option>
           <option value="стек">стек</option>
         </select>
-        <button id="addProductBtn" class="btn ok" type="button">+ Запиши в базата</button>
+        <button id="addProductBtn" class="btn ok" type="button">+ Запиши</button>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <input id="searchCatalog" class="input" style="flex:1" placeholder="Търси в базата по № или име..." />
+      <div style="margin-bottom:10px">
+        <input id="searchCatalog" class="input" placeholder="Търси в базата по № или име..." />
       </div>
 
       <div class="table-wrap">
@@ -294,14 +382,15 @@
           <tbody id="catalogTableBody"></tbody>
         </table>
       </div>
+      <div id="catalogMobileList" class="mobile-list"></div>
     </section>
   </main>
 
   <main id="viewOrders" class="layout hidden" style="grid-template-columns:1fr">
     <section class="panel">
       <div class="panel-head">
-        <h2>Получени заявки (в реално време)</h2>
-        <span class="sub">Отмятай закупените редове или копирай за Viber/WhatsApp</span>
+        <h2>Получени заявки</h2>
+        <span class="sub">Реално време</span>
       </div>
       <div id="ordersContainer"></div>
     </section>
@@ -312,7 +401,7 @@
       <strong id="mobileCount">0 артикула</strong>
       <div class="sub">в текущата заявка</div>
     </div>
-    <button id="mobileScrollCart" class="btn sm brand" type="button">Виж заявката</button>
+    <button id="openDrawerBtn" class="btn sm brand" type="button">Отвори заявката</button>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -364,7 +453,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => (el.style.display = "none"), 2400);
+      toast._t = setTimeout(() => (el.style.display = "none"), 2200);
     }
 
     function catName(code) {
@@ -389,7 +478,7 @@
         `<button class="chip ${selectedCat === c.code ? "active" : ""}" data-c="${c.code}" type="button">${c.code ? `${c.code} · ` : ""}${c.name}</button>`
       ).join("");
       wrap.querySelectorAll("button").forEach(b => {
-        b.onclick = () => { selectedCat = Number(b.dataset.c); renderChips(); renderOrderTable(); };
+        b.onclick = () => { selectedCat = Number(b.dataset.c); renderChips(); renderOrderProducts(); };
       });
     }
 
@@ -398,13 +487,22 @@
       return String(p.code).includes(q) || String(p.name).toLowerCase().includes(q) || String(p.categoryName).toLowerCase().includes(q);
     }
 
-    function renderOrderTable() {
+    function addProductToCart(p) {
+      const existing = cart.find(x => x.code === p.code);
+      if (existing) existing.qty = Number((existing.qty + 1).toFixed(2));
+      else cart.push({ id: p.id, code: p.code, name: p.name, unit: p.defaultUnit || "кг", qty: 1 });
+      renderCart();
+      toast(`#${p.code} ${p.name} добавен`);
+    }
+
+    function renderOrderProducts() {
       const q = document.getElementById("searchOrder").value.trim().toLowerCase();
       const filtered = products
         .filter(p => (!selectedCat || Number(p.categoryCode) === selectedCat) && matchesSearch(p, q))
         .sort((a, b) => Number(a.code) - Number(b.code));
 
       document.getElementById("countLabel").textContent = `${filtered.length} артикула`;
+
       const tbody = document.getElementById("orderTableBody");
       tbody.innerHTML = filtered.map(p => `
         <tr>
@@ -416,15 +514,22 @@
         </tr>
       `).join("") || `<tr><td colspan="5" class="sub">Няма съвпадения.</td></tr>`;
 
-      tbody.querySelectorAll("[data-add]").forEach(btn => {
+      const mob = document.getElementById("orderMobileList");
+      mob.innerHTML = filtered.map(p => `
+        <div class="prod-card">
+          <div class="prod-main">
+            <span class="sku">#${p.code}</span>
+            <div class="prod-title">${p.name}</div>
+            <div class="prod-meta">${p.categoryName} • ${p.defaultUnit || "кг"}</div>
+          </div>
+          <button class="btn brand sm" data-add="${p.id}" type="button">+</button>
+        </div>
+      `).join("") || `<div class="sub">Няма съвпадения.</div>`;
+
+      document.querySelectorAll("[data-add]").forEach(btn => {
         btn.onclick = () => {
           const p = products.find(x => x.id === btn.dataset.add);
-          if (!p) return;
-          const existing = cart.find(x => x.code === p.code);
-          if (existing) existing.qty = Number((existing.qty + 1).toFixed(2));
-          else cart.push({ id: p.id, code: p.code, name: p.name, unit: p.defaultUnit || "кг", qty: 1 });
-          renderCart();
-          toast(`#${p.code} ${p.name} добавен`);
+          if (p) addProductToCart(p);
         };
       });
     }
@@ -433,27 +538,36 @@
       const wrap = document.getElementById("cartItems");
       document.getElementById("mobileCount").textContent = `${cart.length} артикула`;
       if (!cart.length) {
-        wrap.innerHTML = `<div class="sub" style="padding:14px 0">Избери продукти от таблицата вляво.</div>`;
+        wrap.innerHTML = `<div class="sub" style="padding:14px 0">Избери продукти от списъка.</div>`;
         return;
       }
       wrap.innerHTML = cart.map(item => `
         <div class="cart-item">
-          <div>
+          <div style="min-width:0;flex:1">
             <span class="sku">#${item.code}</span>
-            <strong style="margin-left:6px">${item.name}</strong>
+            <div style="font-weight:700;margin-top:2px;word-break:break-word">${item.name}</div>
           </div>
           <div class="qty-box">
+            <button class="btn sm" data-step="-0.5" data-code="${item.code}" type="button">−</button>
             <input class="qty-input" type="number" min="0.1" step="0.5" value="${item.qty}" data-qty="${item.code}" />
+            <button class="btn sm" data-step="0.5" data-code="${item.code}" type="button">+</button>
             <span class="sub">${item.unit}</span>
             <button class="btn sm danger" data-rm="${item.code}" type="button">×</button>
           </div>
         </div>
       `).join("");
 
+      wrap.querySelectorAll("[data-step]").forEach(btn => {
+        btn.onclick = () => {
+          const item = cart.find(x => x.code === Number(btn.dataset.code));
+          if (!item) return;
+          item.qty = Math.max(0.5, Number((item.qty + Number(btn.dataset.step)).toFixed(2)));
+          renderCart();
+        };
+      });
       wrap.querySelectorAll("[data-qty]").forEach(inp => {
         inp.onchange = () => {
-          const code = Number(inp.dataset.qty);
-          const item = cart.find(x => x.code === code);
+          const item = cart.find(x => x.code === Number(inp.dataset.qty));
           if (item) item.qty = Math.max(0.1, parseFloat(inp.value) || 1);
         };
       });
@@ -465,7 +579,7 @@
       });
     }
 
-    function renderCatalogTable() {
+    function renderCatalog() {
       const q = document.getElementById("searchCatalog").value.trim().toLowerCase();
       const filtered = products
         .filter(p => matchesSearch(p, q))
@@ -478,29 +592,43 @@
           <td>${p.name}</td>
           <td class="sub">${p.categoryName}</td>
           <td class="sub">${p.defaultUnit || "кг"}</td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn sm" data-edit-prod="${p.id}" type="button">Редакция</button>
-            <button class="btn sm danger" data-del-prod="${p.id}" type="button">Премахни</button>
+          <td style="display:flex;gap:6px">
+            <button class="btn sm" data-edit="${p.id}" type="button">Редакция</button>
+            <button class="btn sm danger" data-del="${p.id}" type="button">Премахни</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="sub">Няма продукти в базата.</td></tr>`;
+      `).join("") || `<tr><td colspan="5" class="sub">Няма продукти.</td></tr>`;
 
-      tbody.querySelectorAll("[data-edit-prod]").forEach(btn => {
+      const mob = document.getElementById("catalogMobileList");
+      mob.innerHTML = filtered.map(p => `
+        <div class="prod-card" style="flex-direction:column;align-items:stretch">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="sku">#${p.code}</span>
+            <span class="sub">${p.categoryName} • ${p.defaultUnit || "кг"}</span>
+          </div>
+          <div class="prod-title">${p.name}</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn sm" style="flex:1" data-edit="${p.id}" type="button">Редакция</button>
+            <button class="btn sm danger" style="flex:1" data-del="${p.id}" type="button">Премахни</button>
+          </div>
+        </div>
+      `).join("") || `<div class="sub">Няма продукти.</div>`;
+
+      document.querySelectorAll("[data-edit]").forEach(btn => {
         btn.onclick = async () => {
-          const p = products.find(x => x.id === btn.dataset.editProd);
+          const p = products.find(x => x.id === btn.dataset.edit);
           if (!p) return;
-          const nextName = prompt("Ново име на продукта:", p.name);
+          const nextName = prompt("Ново име:", p.name);
           if (!nextName || !nextName.trim()) return;
-          const nextUnit = prompt("Мерна единица (кг, бр., л, оп., стек):", p.defaultUnit || "кг") || p.defaultUnit || "кг";
+          const nextUnit = prompt("Единица (кг, бр., л, оп., стек):", p.defaultUnit || "кг") || p.defaultUnit || "кг";
           await updateDoc(doc(db, "products", p.id), { name: nextName.trim(), defaultUnit: nextUnit.trim() });
           toast(`Обновен #${p.code}`);
         };
       });
-
-      tbody.querySelectorAll("[data-del-prod]").forEach(btn => {
+      document.querySelectorAll("[data-del]").forEach(btn => {
         btn.onclick = async () => {
-          await deleteDoc(doc(db, "products", btn.dataset.delProd));
-          toast("Продуктът е премахнат от базата");
+          await deleteDoc(doc(db, "products", btn.dataset.del));
+          toast("Премахнат от базата");
         };
       });
     }
@@ -508,7 +636,7 @@
     function renderOrders() {
       const wrap = document.getElementById("ordersContainer");
       if (!orders.length) {
-        wrap.innerHTML = `<div class="sub">Все още няма изпратени заявки.</div>`;
+        wrap.innerHTML = `<div class="sub">Няма изпратени заявки.</div>`;
         return;
       }
       wrap.innerHTML = orders.map(ord => `
@@ -516,8 +644,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:10px">
             <div>
               <strong>Заявка #${String(ord.id).slice(-5)}</strong>
-              <span class="sub">• ${ord.createdLabel || ""}</span>
-              ${ord.author ? `<div class="sub">Подал: ${ord.author}</div>` : ""}
+              <div class="sub">${ord.createdLabel || ""}${ord.author ? ` • ${ord.author}` : ""}</div>
               ${ord.note ? `<div class="sub">Бележка: ${ord.note}</div>` : ""}
             </div>
             <div style="display:flex;gap:6px">
@@ -527,10 +654,10 @@
           </div>
           ${(ord.items || []).map((it, idx) => `
             <div class="order-row">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1">
-                <input type="checkbox" ${it.checked ? "checked" : ""} data-ord="${ord.id}" data-idx="${idx}" />
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-height:36px">
+                <input type="checkbox" style="width:20px;height:20px" ${it.checked ? "checked" : ""} data-ord="${ord.id}" data-idx="${idx}" />
                 <span class="${it.checked ? "checked" : ""}">
-                  <span class="sku">#${it.code}</span> ${it.name} — <strong>${it.qty} ${it.unit}</strong>
+                  <span class="sku">#${it.code}</span> <strong>${it.name}</strong> — ${it.qty} ${it.unit}
                 </span>
               </label>
             </div>
@@ -546,7 +673,6 @@
           await updateDoc(doc(db, "orders", ord.id), { items: ord.items });
         };
       });
-
       wrap.querySelectorAll("[data-copy]").forEach(btn => {
         btn.onclick = () => {
           const ord = orders.find(o => o.id === btn.dataset.copy);
@@ -557,10 +683,9 @@
             ...(ord.items || []).map(i => `• [#${i.code}] ${i.name} — ${i.qty} ${i.unit}`)
           ];
           navigator.clipboard?.writeText(lines.join("\n"));
-          toast("Копирано за Viber/WhatsApp");
+          toast("Копирано за Viber");
         };
       });
-
       wrap.querySelectorAll("[data-del-ord]").forEach(btn => {
         btn.onclick = async () => {
           await deleteDoc(doc(db, "orders", btn.dataset.delOrd));
@@ -573,38 +698,32 @@
       const catCode = Number(document.getElementById("newCat").value);
       const name = document.getElementById("newName").value.trim();
       const unit = document.getElementById("newUnit").value;
-      if (!name) return toast("Въведи име на продукта");
-
+      if (!name) return toast("Въведи име");
       const norm = name.toLowerCase();
-      if (products.some(p => Number(p.categoryCode) === catCode && String(p.name).trim().toLowerCase() === norm)) {
-        if (!confirm("Този продукт вече съществува в категорията. Да го добавя ли повторно?")) return;
+      if (products.some(p => Number(p.categoryCode) === catCode && String(p.name || "").trim().toLowerCase() === norm)) {
+        if (!confirm("Вече съществува в категорията. Да го добавя ли?")) return;
       }
-
       const code = nextCodeForCategory(catCode);
       await setDoc(doc(db, "products", String(code)), {
         code, name, categoryCode: catCode, categoryName: catName(catCode), defaultUnit: unit, createdAt: Date.now()
       });
       document.getElementById("newName").value = "";
-      toast(`Добавен в базата с № ${code}`);
+      toast(`Добавен #${code}`);
     };
 
     document.getElementById("cleanDuplicatesBtn").onclick = async () => {
       const seen = new Set();
       const duplicateIds = [];
-      const sorted = [...products].sort((a, b) => Number(a.code) - Number(b.code));
-      for (const p of sorted) {
+      for (const p of [...products].sort((a, b) => Number(a.code) - Number(b.code))) {
         const key = `${Number(p.categoryCode)}::${String(p.name || "").trim().toLowerCase()}`;
         if (seen.has(key)) duplicateIds.push(p.id);
         else seen.add(key);
       }
-      if (!duplicateIds.length) return toast("Няма дублиращи се продукти");
-      if (!confirm(`Намерени са ${duplicateIds.length} дубликата. Да ги изтрия ли от базата?`)) return;
-
+      if (!duplicateIds.length) return toast("Няма дубликати");
+      if (!confirm(`Изтриване на ${duplicateIds.length} дубликата?`)) return;
       for (let i = 0; i < duplicateIds.length; i += 400) {
         const batch = writeBatch(db);
-        for (const id of duplicateIds.slice(i, i + 400)) {
-          batch.delete(doc(db, "products", id));
-        }
+        for (const id of duplicateIds.slice(i, i + 400)) batch.delete(doc(db, "products", id));
         await batch.commit();
       }
       toast(`Изтрити ${duplicateIds.length} дубликата`);
@@ -622,17 +741,27 @@
       cart = [];
       document.getElementById("orderNote").value = "";
       renderCart();
+      closeDrawer();
       toast("Заявката е изпратена!");
     };
 
+    const drawer = document.getElementById("cartPanel");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openDrawer = () => { drawer.classList.add("open"); backdrop.classList.add("open"); };
+    const closeDrawer = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
+
+    document.getElementById("openDrawerBtn").onclick = openDrawer;
+    document.getElementById("closeDrawerBtn").onclick = closeDrawer;
+    backdrop.onclick = closeDrawer;
+
     document.getElementById("clearCartBtn").onclick = () => { cart = []; renderCart(); };
-    document.getElementById("searchOrder").oninput = renderOrderTable;
-    document.getElementById("searchCatalog").oninput = renderCatalogTable;
-    document.getElementById("mobileScrollCart").onclick = () => document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("searchOrder").oninput = renderOrderProducts;
+    document.getElementById("searchCatalog").oninput = renderCatalog;
 
     const views = { navOrder: "viewOrder", navCatalog: "viewCatalog", navOrders: "viewOrders" };
     Object.keys(views).forEach(btnId => {
       document.getElementById(btnId).onclick = () => {
+        closeDrawer();
         Object.keys(views).forEach(k => {
           document.getElementById(k).classList.toggle("active", k === btnId);
           document.getElementById(views[k]).classList.toggle("hidden", k !== btnId);
@@ -642,8 +771,8 @@
 
     onSnapshot(query(collection(db, "products"), orderBy("code", "asc")), snap => {
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderOrderTable();
-      renderCatalogTable();
+      renderOrderProducts();
+      renderCatalog();
     });
 
     onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
